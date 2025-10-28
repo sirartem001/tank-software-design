@@ -13,15 +13,20 @@ import com.badlogic.gdx.maps.tiled.TiledMapTileLayer;
 import com.badlogic.gdx.maps.tiled.TmxMapLoader;
 import com.badlogic.gdx.math.GridPoint2;
 import com.badlogic.gdx.math.Interpolation;
+import java.io.IOException;
+
 import ru.mipt.bit.platformer.graphics.*;
 import ru.mipt.bit.platformer.movement.*;
 import ru.mipt.bit.platformer.models.*;
 import ru.mipt.bit.platformer.util.TileMovement;
+import ru.mipt.bit.platformer.levels.*;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Random;
 
 import static com.badlogic.gdx.graphics.GL20.GL_COLOR_BUFFER_BIT;
+
 import static ru.mipt.bit.platformer.util.GdxGameUtils.*;
 
 public class GameDesktopLauncher implements ApplicationListener {
@@ -38,6 +43,7 @@ public class GameDesktopLauncher implements ApplicationListener {
 
     private Player player;
     private EntityGraphics playerView;
+    private RandomLevelLoader levelLoader;
 
     private final List<Tree> obstacles = new ArrayList<>();
     private final List<EntityGraphics> obstacleViews = new ArrayList<>();
@@ -46,29 +52,11 @@ public class GameDesktopLauncher implements ApplicationListener {
 
     @Override
     public void create() {
-        batch = new SpriteBatch();
-        renderer = new LibGdxRenderer(batch);
+        initGraphics();
+        boolean loadFromFile = false;
 
-        // Загрузка карты
-        level = new TmxMapLoader().load("level.tmx");
-        levelRenderer = createSingleLayerMapRenderer(level, batch);
-        TiledMapTileLayer groundLayer = getSingleLayer(level);
-        tileMovement = new TileMovement(groundLayer, Interpolation.smooth);
-
-        // Игрок
-        blueTankTexture = new Texture("images/tank_blue.png");
-        player = new Player(tileMovement, new GridPoint2(1, 1));
-        playerView = new EntityGraphics(player, blueTankTexture, renderer);
-
-        // Препятствия (деревья)
-        greenTreeTexture = new Texture("images/greenTree.png");
-        addTree(new GridPoint2(1, 3));
-        addTree(new GridPoint2(4, 4));
-        addTree(new GridPoint2(6, 2));
-
-        // Контроллер ввода
-        InputController inputController = new GdxInputController();
-        playerInputHandler = new PlayerMovement(player, getObstacleCoords(), inputController);
+        loadCustomLevel(loadFromFile);
+        addInputHandler();
     }
 
     private void addTree(GridPoint2 coords) {
@@ -140,5 +128,46 @@ public class GameDesktopLauncher implements ApplicationListener {
         Lwjgl3ApplicationConfiguration config = new Lwjgl3ApplicationConfiguration();
         config.setWindowedMode(1280, 1024);
         new Lwjgl3Application(new GameDesktopLauncher(), config);
+    }
+
+    private void loadCustomLevel(boolean fromFile) {
+        try {
+            blueTankTexture = new Texture("images/tank_blue.png");
+            greenTreeTexture = new Texture("images/greenTree.png");
+
+            LoadedLevel loaded;
+            if (fromFile) {
+                FileLevelLoader fileLoader = new FileLevelLoader();
+                loaded = fileLoader.load("levels/level1.txt");
+            } else {
+                RandomLevelLoader randomLoader = new RandomLevelLoader(10, 6, 0.2f);
+                loaded = randomLoader.load();
+            }
+
+            level = new TmxMapLoader().load("level.tmx");
+            levelRenderer = createSingleLayerMapRenderer(level, batch);
+            TiledMapTileLayer groundLayer = getSingleLayer(level);
+            tileMovement = new TileMovement(groundLayer, Interpolation.smooth);
+
+            player = new Player(tileMovement, loaded.playerStart);
+            playerView = new EntityGraphics(player, blueTankTexture, renderer);
+
+            for (GridPoint2 pos : loaded.treePositions) {
+                addTree(pos);
+            }
+
+        } catch (IOException e) {
+            throw new RuntimeException("Ошибка загрузки уровня", e);
+        }
+    }
+
+    private void addInputHandler() {
+        InputController inputController = new GdxInputController();
+        playerInputHandler = new PlayerMovement(player, getObstacleCoords(), inputController);
+    }
+
+    private void initGraphics() {
+        batch = new SpriteBatch();
+        renderer = new LibGdxRenderer(batch);
     }
 }
