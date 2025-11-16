@@ -2,6 +2,7 @@ package ru.mipt.bit.platformer.graphics;
 
 import com.badlogic.gdx.graphics.g2d.Batch;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
+import com.badlogic.gdx.math.Matrix4;
 import ru.mipt.bit.platformer.util.GdxGameUtils;
 
 public class LibGdxRenderer implements Renderer {
@@ -20,5 +21,10 @@ public class LibGdxRenderer implements Renderer {
                 renderable.getRectangle(),
                 renderable.getRotation()
         );
+    }
+
+    @Override
+    public Matrix4 getProjectionMatrix() {
+        return batch.getProjectionMatrix();
     }
 }

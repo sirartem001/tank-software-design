@@ -7,27 +7,28 @@ import ru.mipt.bit.platformer.util.TileMovement;
 
 import static com.badlogic.gdx.math.MathUtils.isEqual;
 
-import ru.mipt.bit.platformer.graphics.Renderable;
-
-public class Player extends RigidBody implements Renderable{
+public class Player extends GameObject {
 
     private static final float MOVEMENT_SPEED = 0.4f;
 
-    private final TileMovement tileMovement;
     private final GridPoint2 previousCoordinates;
     private final GridPoint2 destinationCoordinates;
     private float movementProgress = 1f;
 
-    private final Rectangle rectangle;
+    private int health = 100;
 
     public Player(TileMovement tileMovement, GridPoint2 startCoordinates) {
-        super(startCoordinates);
-        this.tileMovement = tileMovement;
+        super(tileMovement, startCoordinates);
         this.previousCoordinates = new GridPoint2(startCoordinates);
         this.destinationCoordinates = new GridPoint2(startCoordinates);
-        this.rectangle = new Rectangle();
+    }
 
-        tileMovement.moveRectangleToTileCenter(rectangle, startCoordinates);
+    public int getHealth() {
+        return health;
+    }
+
+    public void takeDamage(int damage) {
+        health = Math.max(0, health - damage);
     }
 
     @Override
@@ -57,14 +58,6 @@ public class Player extends RigidBody implements Renderable{
 
     public boolean isMoving() {
         return movementProgress < 1f;
-    }
-
-    public Rectangle getRectangle() {
-        return rectangle;
-    }
-
-    public float getRotation() {
-        return rotation;
     }
 
     public GridPoint2 getCoordinates() {

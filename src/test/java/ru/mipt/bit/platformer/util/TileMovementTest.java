@@ -4,9 +4,10 @@ import com.badlogic.gdx.math.GridPoint2;
 import com.badlogic.gdx.math.Interpolation;
 import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.maps.tiled.TiledMapTileLayer;
+import com.badlogic.gdx.math.Vector2;
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 class TileMovementTest {
 
@@ -23,22 +24,21 @@ class TileMovementTest {
         TiledMapTileLayer layer = new DummyLayer(10, 10);
         TileMovement movement = new TileMovement(layer, Interpolation.linear);
 
-        Rectangle rect = new Rectangle();
+        Rectangle rect = new Rectangle(0, 0, TILE_SIZE, TILE_SIZE);
         GridPoint2 from = new GridPoint2(0, 0);
         GridPoint2 to = new GridPoint2(1, 0);
 
         movement.moveRectangleBetweenTileCenters(rect, from, to, 0f);
-        float centerX = rect.x + TILE_SIZE / 2f;
-        float centerY = rect.y + TILE_SIZE / 2f;
+        Vector2 center = new Vector2();
+        rect.getCenter(center);
 
-        assertEquals(TILE_SIZE / 2f, centerX, 1e-3);
-        assertEquals(TILE_SIZE / 2f, centerY, 1e-3);
+        assertEquals(TILE_SIZE / 2f, center.x, 1e-3);
+        assertEquals(TILE_SIZE / 2f, center.y, 1e-3);
 
         movement.moveRectangleBetweenTileCenters(rect, from, to, 1f);
-        centerX = rect.x + TILE_SIZE / 2f;
-        centerY = rect.y + TILE_SIZE / 2f;
+        rect.getCenter(center);
 
-        assertEquals(1.5f * TILE_SIZE, centerX, 1e-3);
-        assertEquals(TILE_SIZE / 2f, centerY, 1e-3);
+        assertEquals(1.5f * TILE_SIZE, center.x, 1e-3);
+        assertEquals(TILE_SIZE / 2f, center.y, 1e-3);
     }
 }

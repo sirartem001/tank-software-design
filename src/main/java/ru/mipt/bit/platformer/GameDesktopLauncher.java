@@ -4,74 +4,48 @@ import com.badlogic.gdx.ApplicationListener;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.backends.lwjgl3.Lwjgl3Application;
 import com.badlogic.gdx.backends.lwjgl3.Lwjgl3ApplicationConfiguration;
-import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.Batch;
-import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.maps.MapRenderer;
-import com.badlogic.gdx.maps.tiled.TiledMap;
-import com.badlogic.gdx.maps.tiled.TiledMapTileLayer;
-import com.badlogic.gdx.maps.tiled.TmxMapLoader;
-import com.badlogic.gdx.math.GridPoint2;
-import com.badlogic.gdx.math.Interpolation;
-import java.io.IOException;
 
 import ru.mipt.bit.platformer.graphics.*;
 import ru.mipt.bit.platformer.movement.*;
 import ru.mipt.bit.platformer.models.*;
-import ru.mipt.bit.platformer.util.TileMovement;
-import ru.mipt.bit.platformer.levels.*;
 
-import java.util.ArrayList;
+import java.io.IOException;
 import java.util.List;
-import java.util.Random;
 
 import static com.badlogic.gdx.graphics.GL20.GL_COLOR_BUFFER_BIT;
 
-import static ru.mipt.bit.platformer.util.GdxGameUtils.*;
-
 public class GameDesktopLauncher implements ApplicationListener {
+
+    private GameInitializer gameInitializer;
 
     private Batch batch;
     private Renderer renderer;
-
-    private TiledMap level;
     private MapRenderer levelRenderer;
-    private TileMovement tileMovement;
-
-    private Texture blueTankTexture;
-    private Texture greenTreeTexture;
-
     private Player player;
-    private EntityGraphics playerView;
-    private RandomLevelLoader levelLoader;
-
-    private final List<Tree> obstacles = new ArrayList<>();
-    private final List<EntityGraphics> obstacleViews = new ArrayList<>();
-
+    private List<Renderable> renderables;
+    private List<HealthBar> healthBars;
     private PlayerMovement playerInputHandler;
+    private GdxInputController inputController;
 
     @Override
     public void create() {
-        initGraphics();
-        boolean loadFromFile = false;
-
-        loadCustomLevel(loadFromFile);
-        addInputHandler();
-    }
-
-    private void addTree(GridPoint2 coords) {
-        Tree tree = new Tree(tileMovement, coords);
-        EntityGraphics treeView = new EntityGraphics(tree, greenTreeTexture, renderer);
-        obstacles.add(tree);
-        obstacleViews.add(treeView);
-    }
-
-    private List<GridPoint2> getObstacleCoords() {
-        List<GridPoint2> coords = new ArrayList<>();
-        for (Tree tree : obstacles) {
-            coords.add(tree.getCoordinates());
+        gameInitializer = new GameInitializer();
+        try {
+            gameInitializer.initializeGame(false);
+        } catch (IOException e) {
+            throw new RuntimeException(e);
         }
-        return coords;
+
+        batch = gameInitializer.getBatch();
+        renderer = gameInitializer.getRenderer();
+        levelRenderer = gameInitializer.getLevelRenderer();
+        player = gameInitializer.getPlayer();
+        renderables = gameInitializer.getRenderables();
+        healthBars = gameInitializer.getHealthBars();
+        playerInputHandler = gameInitializer.getPlayerInputHandler();
+        inputController = gameInitializer.getInputController();
     }
 
     private void clearScreen() {
@@ -80,17 +54,23 @@ public class GameDesktopLauncher implements ApplicationListener {
     }
 
     private void handleInput(float deltaTime) {
+        inputController.handleCommands();
         playerInputHandler.handleInput(deltaTime);
         player.update(deltaTime);
     }
 
     private void drawObjects(){
         batch.begin();
-        playerView.render();
-        for (EntityGraphics treeView : obstacleViews) {
-            treeView.render();
+        for (Renderable renderable : renderables) {
+            if (renderable instanceof EntityGraphics) {
+                ((EntityGraphics) renderable).render();
+            }
         }
         batch.end();
+
+        for (HealthBar healthBar : healthBars) {
+            healthBar.render();
+        }
     }
 
     @Override
@@ -118,56 +98,12 @@ public class GameDesktopLauncher implements ApplicationListener {
 
     @Override
     public void dispose() {
-        greenTreeTexture.dispose();
-        blueTankTexture.dispose();
-        level.dispose();
-        batch.dispose();
+        gameInitializer.dispose();
     }
 
     public static void main(String[] args) {
         Lwjgl3ApplicationConfiguration config = new Lwjgl3ApplicationConfiguration();
         config.setWindowedMode(1280, 1024);
         new Lwjgl3Application(new GameDesktopLauncher(), config);
-    }
-
-    private void loadCustomLevel(boolean fromFile) {
-        try {
-            blueTankTexture = new Texture("images/tank_blue.png");
-            greenTreeTexture = new Texture("images/greenTree.png");
-
-            LoadedLevel loaded;
-            if (fromFile) {
-                FileLevelLoader fileLoader = new FileLevelLoader();
-                loaded = fileLoader.load("levels/level1.txt");
-            } else {
-                RandomLevelLoader randomLoader = new RandomLevelLoader(10, 6, 0.2f);
-                loaded = randomLoader.load();
-            }
-
-            level = new TmxMapLoader().load("level.tmx");
-            levelRenderer = createSingleLayerMapRenderer(level, batch);
-            TiledMapTileLayer groundLayer = getSingleLayer(level);
-            tileMovement = new TileMovement(groundLayer, Interpolation.smooth);
-
-            player = new Player(tileMovement, loaded.playerStart);
-            playerView = new EntityGraphics(player, blueTankTexture, renderer);
-
-            for (GridPoint2 pos : loaded.treePositions) {
-                addTree(pos);
-            }
-
-        } catch (IOException e) {
-            throw new RuntimeException("Ошибка загрузки уровня", e);
-        }
-    }
-
-    private void addInputHandler() {
-        InputController inputController = new GdxInputController();
-        playerInputHandler = new PlayerMovement(player, getObstacleCoords(), inputController);
-    }
-
-    private void initGraphics() {
-        batch = new SpriteBatch();
-        renderer = new LibGdxRenderer(batch);
     }
 }

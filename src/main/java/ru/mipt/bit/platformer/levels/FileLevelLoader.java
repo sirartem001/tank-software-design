@@ -5,9 +5,16 @@ import java.io.*;
 import java.util.ArrayList;
 import java.util.List;
 
-public class FileLevelLoader {
+public class FileLevelLoader implements LevelLoader {
 
-    public LoadedLevel load(String path) throws IOException {
+    private final String path;
+
+    public FileLevelLoader(String path) {
+        this.path = path;
+    }
+
+    @Override
+    public LoadedLevel load() throws IOException {
         List<String> lines = new ArrayList<>();
 
         try (BufferedReader reader = new BufferedReader(new FileReader(path))) {
@@ -24,7 +31,7 @@ public class FileLevelLoader {
         GridPoint2 playerStart = new GridPoint2(0, 0);
 
         for (int y = 0; y < height; y++) {
-            String row = lines.get(height - y - 1); // чтобы низ файла был низом карты
+            String row = lines.get(height - y - 1);
             for (int x = 0; x < width; x++) {
                 char c = row.charAt(x);
                 if (c == 'T') {

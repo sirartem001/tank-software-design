@@ -10,40 +10,29 @@ public class PlayerMovement implements InputHandler {
     private final Player player;
     private final List<GridPoint2> obstacles;
     private final InputController inputController;
+    private final PlayerInputProcessor playerInputProcessor;
+    private final CollisionDetector collisionDetector;
 
-    public PlayerMovement(Player player, List<GridPoint2> obstacles, InputController inputController) {
+    public PlayerMovement(Player player, List<GridPoint2> obstacles, InputController inputController, PlayerInputProcessor playerInputProcessor, CollisionDetector collisionDetector) {
         this.player = player;
         this.obstacles = obstacles;
         this.inputController = inputController;
+        this.playerInputProcessor = playerInputProcessor;
+        this.collisionDetector = collisionDetector;
     }
 
     @Override
     public void handleInput(float deltaTime) {
         if (player.isMoving()) return;
 
-        GridPoint2 current = player.getCoordinates();
-        GridPoint2 target = new GridPoint2(current);
-        float rotation = player.getRotation();
+        PlayerMove playerMove = playerInputProcessor.processInput(player, inputController);
 
-        if (inputController.isUpPressed()) {
-            target.add(0, 1);
-            rotation = 90f;
-        } else if (inputController.isDownPressed()) {
-            target.add(0, -1);
-            rotation = 270f;
-        } else if (inputController.isLeftPressed()) {
-            target.add(-1, 0);
-            rotation = 180f;
-        } else if (inputController.isRightPressed()) {
-            target.add(1, 0);
-            rotation = 0f;
-        }
-
-        if (!target.equals(current)) {
-            if (!obstacles.contains(target)) {
-                player.startMovement(target, rotation);
+        if (playerMove.moved) {
+            if (!collisionDetector.collides(playerMove.target, obstacles)) {
+                player.startMovement(playerMove.target, playerMove.rotation);
             } else {
-                player.startMovement(current, rotation);
+                player.takeDamage(10);
+                player.startMovement(player.getCoordinates(), playerMove.rotation);
             }
         }
     }

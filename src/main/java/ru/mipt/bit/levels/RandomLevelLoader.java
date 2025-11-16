@@ -5,7 +5,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 
-public class RandomLevelLoader {
+public class RandomLevelLoader implements LevelLoader {
     private final int width;
     private final int height;
     private final float treeProbability;
@@ -16,6 +16,7 @@ public class RandomLevelLoader {
         this.treeProbability = treeProbability;
     }
 
+    @Override
     public LoadedLevel load() {
         Random random = new Random();
         List<GridPoint2> trees = new ArrayList<>();

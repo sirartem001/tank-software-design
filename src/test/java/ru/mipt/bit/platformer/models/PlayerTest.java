@@ -2,11 +2,12 @@ package ru.mipt.bit.platformer.models;
 
 import com.badlogic.gdx.math.GridPoint2;
 import com.badlogic.gdx.math.Rectangle;
+import com.badlogic.gdx.math.Vector2;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import ru.mipt.bit.platformer.util.TileMovement;
 import com.badlogic.gdx.maps.tiled.TiledMapTileLayer;
 import com.badlogic.gdx.math.Interpolation;
+import ru.mipt.bit.platformer.util.TileMovement;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -28,23 +29,23 @@ class PlayerTest {
     @Test
     void playerStartsAtCorrectTileCenter() {
         Rectangle rect = player.getRectangle();
-        float centerX = rect.x + TILE_SIZE / 2f;
-        float centerY = rect.y + TILE_SIZE / 2f;
+        Vector2 center = new Vector2();
+        rect.getCenter(center);
 
-        assertEquals(1.5f * TILE_SIZE, centerX, 1e-3);
-        assertEquals(1.5f * TILE_SIZE, centerY, 1e-3);
+        assertEquals(1.5f * TILE_SIZE, center.x, 1e-3);
+        assertEquals(1.5f * TILE_SIZE, center.y, 1e-3);
     }
 
     @Test
     void playerMovesToNewTileAfterUpdate() {
         player.startMovement(new GridPoint2(2, 1), 0f);
-        player.update(0.5f);
+        player.update(0.2f);
 
         Rectangle rect = player.getRectangle();
-        float centerX = rect.x + TILE_SIZE / 2f;
-        float centerY = rect.y + TILE_SIZE / 2f;
+        Vector2 center = new Vector2();
+        rect.getCenter(center);
 
-        assertTrue(centerX > 1.5f * TILE_SIZE);
-        assertEquals(1.5f * TILE_SIZE, centerY, 1e-3);
+        assertTrue(center.x > 1.5f * TILE_SIZE);
+        assertEquals(1.5f * TILE_SIZE, center.y, 1e-3);
     }
 }
