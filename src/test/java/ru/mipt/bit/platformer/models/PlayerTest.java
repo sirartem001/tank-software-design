@@ -23,29 +23,30 @@ class PlayerTest {
         TiledMapTileLayer layer = new TiledMapTileLayer(10, 10, TILE_SIZE, TILE_SIZE);
         movement = new TileMovement(layer, Interpolation.linear);
 
-        player = new Player(movement, new GridPoint2(1, 1));
+        Tank tank = new Tank(movement, new GridPoint2(1, 1), TILE_SIZE, TILE_SIZE);
+        player = new Player(tank);
     }
 
     @Test
     void playerStartsAtCorrectTileCenter() {
-        Rectangle rect = player.getRectangle();
+        Rectangle rect = player.getTank().getRectangle();
         Vector2 center = new Vector2();
         rect.getCenter(center);
 
-        assertEquals(1.5f * TILE_SIZE, center.x, 1e-3);
-        assertEquals(1.5f * TILE_SIZE, center.y, 1e-3);
+        assertEquals(1 * TILE_SIZE + TILE_SIZE / 2f, center.x, 1e-3);
+        assertEquals(1 * TILE_SIZE + TILE_SIZE / 2f, center.y, 1e-3);
     }
 
     @Test
     void playerMovesToNewTileAfterUpdate() {
-        player.startMovement(new GridPoint2(2, 1), 0f);
-        player.update(0.2f);
+        player.getTank().startMovement(new GridPoint2(2, 1), Direction.RIGHT);
+        player.getTank().update(0.2f);
 
-        Rectangle rect = player.getRectangle();
+        Rectangle rect = player.getTank().getRectangle();
         Vector2 center = new Vector2();
         rect.getCenter(center);
 
-        assertTrue(center.x > 1.5f * TILE_SIZE);
-        assertEquals(1.5f * TILE_SIZE, center.y, 1e-3);
+        assertTrue(center.x > 1 * TILE_SIZE + TILE_SIZE / 2f);
+        assertEquals(1 * TILE_SIZE + TILE_SIZE / 2f, center.y, 1e-3);
     }
 }

@@ -22,6 +22,9 @@ public class GdxInputController implements InputController {
     @Override
     public boolean isRightPressed() { return Gdx.input.isKeyPressed(Input.Keys.D); }
 
+    @Override
+    public boolean isSpacePressed() { return Gdx.input.isKeyPressed(Input.Keys.SPACE); }
+
     public void registerCommand(int key, Command command) {
         commands.put(key, command);
     }

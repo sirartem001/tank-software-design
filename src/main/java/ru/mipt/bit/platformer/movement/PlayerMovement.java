@@ -23,16 +23,16 @@ public class PlayerMovement implements InputHandler {
 
     @Override
     public void handleInput(float deltaTime) {
-        if (player.isMoving()) return;
+        if (player.getTank().isMoving()) return;
 
         PlayerMove playerMove = playerInputProcessor.processInput(player, inputController);
 
         if (playerMove.moved) {
             if (!collisionDetector.collides(playerMove.target, obstacles)) {
-                player.startMovement(playerMove.target, playerMove.rotation);
+                player.getTank().startMovement(playerMove.target, playerMove.direction);
             } else {
-                player.takeDamage(10);
-                player.startMovement(player.getCoordinates(), playerMove.rotation);
+                player.getTank().takeDamage(10);
+                player.getTank().startMovement(player.getTank().getCoordinates(), playerMove.direction);
             }
         }
     }

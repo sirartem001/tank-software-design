@@ -6,8 +6,8 @@ import ru.mipt.bit.platformer.util.TileMovement;
 
 public class Tree extends GameObject {
 
-    public Tree(TileMovement tileMovement, GridPoint2 coordinates) {
-        super(tileMovement, coordinates);
+    public Tree(TileMovement tileMovement, GridPoint2 coordinates, float tileWidth, float tileHeight) {
+        super(tileMovement, coordinates, tileWidth, tileHeight);
     }
 
     @Override

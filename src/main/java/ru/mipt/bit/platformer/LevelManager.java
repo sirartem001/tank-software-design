@@ -23,6 +23,16 @@ public class LevelManager {
         tileMovement = new TileMovement(groundLayer, Interpolation.smooth);
     }
 
+    public float getTileWidth() {
+        TiledMapTileLayer layer = (TiledMapTileLayer) level.getLayers().get(0);
+        return layer.getTileWidth();
+    }
+
+    public float getTileHeight() {
+        TiledMapTileLayer layer = (TiledMapTileLayer) level.getLayers().get(0);
+        return layer.getTileHeight();
+    }
+
     public TiledMap getLevel() {
         return level;
     }

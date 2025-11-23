@@ -14,10 +14,15 @@ public class InputHandlerSetup {
     private PlayerMovement playerInputHandler;
     private GdxInputController inputController;
 
-    public InputHandlerSetup(Player player, List<Tree> obstacles, List<HealthBar> healthBars) {
+    public InputHandlerSetup(Player player, List<Tree> obstacles, List<HealthBar> healthBars, GameObjectFactory gameObjectFactory) {
         inputController = new GdxInputController();
         Command toggleHealthBarCommand = new ToggleHealthBarCommand(healthBars);
         inputController.registerCommand(Input.Keys.L, toggleHealthBarCommand);
+
+        // New: Register ShootCommand
+        Command shootCommand = new ShootCommand(player.getTank(), gameObjectFactory);
+        inputController.registerCommand(Input.Keys.SPACE, shootCommand);
+
         playerInputHandler = new PlayerMovement(player, getObstacleCoords(obstacles), inputController, new KeyboardPlayerInputProcessor(), new ObstacleCollisionDetector());
     }
 

@@ -5,10 +5,12 @@ import com.badlogic.gdx.graphics.Texture;
 public class TextureLoader {
     private Texture blueTankTexture;
     private Texture greenTreeTexture;
+    private Texture bulletTexture;
 
     public TextureLoader() {
         blueTankTexture = new Texture("images/tank_blue.png");
         greenTreeTexture = new Texture("images/greenTree.png");
+        bulletTexture = new Texture("images/bullet.png");
     }
 
     public Texture getBlueTankTexture() {
@@ -19,8 +21,13 @@ public class TextureLoader {
         return greenTreeTexture;
     }
 
+    public Texture getBulletTexture() {
+        return bulletTexture;
+    }
+
     public void dispose() {
         blueTankTexture.dispose();
         greenTreeTexture.dispose();
+        bulletTexture.dispose();
     }
 }

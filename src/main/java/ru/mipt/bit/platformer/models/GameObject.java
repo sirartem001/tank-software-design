@@ -9,10 +9,10 @@ public abstract class GameObject extends RigidBody {
     protected final Rectangle rectangle;
     protected final TileMovement tileMovement;
 
-    public GameObject(TileMovement tileMovement, GridPoint2 coordinates) {
+    public GameObject(TileMovement tileMovement, GridPoint2 coordinates, float tileWidth, float tileHeight) {
         super(coordinates);
         this.tileMovement = tileMovement;
-        this.rectangle = new Rectangle();
+        this.rectangle = new Rectangle(0, 0, tileWidth, tileHeight);
         tileMovement.moveRectangleToTileCenter(rectangle, coordinates);
     }
 

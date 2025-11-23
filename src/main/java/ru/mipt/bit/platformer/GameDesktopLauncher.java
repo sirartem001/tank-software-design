@@ -26,8 +26,11 @@ public class GameDesktopLauncher implements ApplicationListener {
     private Player player;
     private List<Renderable> renderables;
     private List<HealthBar> healthBars;
+    private List<Bullet> bullets;
+    private List<AITankController> aiTankControllers;
     private PlayerMovement playerInputHandler;
     private GdxInputController inputController;
+    private ru.mipt.bit.platformer.core.CollisionHandler collisionHandler;
 
     @Override
     public void create() {
@@ -44,8 +47,11 @@ public class GameDesktopLauncher implements ApplicationListener {
         player = gameInitializer.getPlayer();
         renderables = gameInitializer.getRenderables();
         healthBars = gameInitializer.getHealthBars();
+        bullets = gameInitializer.getBullets();
+        aiTankControllers = gameInitializer.getAITankControllers();
         playerInputHandler = gameInitializer.getPlayerInputHandler();
         inputController = gameInitializer.getInputController();
+        collisionHandler = gameInitializer.getCollisionHandler();
     }
 
     private void clearScreen() {
@@ -56,7 +62,15 @@ public class GameDesktopLauncher implements ApplicationListener {
     private void handleInput(float deltaTime) {
         inputController.handleCommands();
         playerInputHandler.handleInput(deltaTime);
-        player.update(deltaTime);
+        for (Tank tank : gameInitializer.getTanks()) {
+            tank.update(deltaTime);
+        }
+        for (Bullet bullet : bullets) {
+            bullet.update(deltaTime);
+        }
+        for (AITankController controller : aiTankControllers) {
+            controller.update(deltaTime);
+        }
     }
 
     private void drawObjects(){
@@ -80,6 +94,7 @@ public class GameDesktopLauncher implements ApplicationListener {
         float deltaTime = Gdx.graphics.getDeltaTime();
 
         handleInput(deltaTime);
+        collisionHandler.update(deltaTime);
 
         levelRenderer.render();
 

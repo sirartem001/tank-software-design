@@ -4,6 +4,7 @@ import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.Batch;
 import com.badlogic.gdx.maps.MapRenderer;
 import com.badlogic.gdx.maps.tiled.TiledMap;
+
 import ru.mipt.bit.platformer.graphics.*;
 import ru.mipt.bit.platformer.levels.FileLevelLoader;
 import ru.mipt.bit.platformer.levels.LoadedLevel;
@@ -14,9 +15,12 @@ import ru.mipt.bit.platformer.models.Tree;
 import ru.mipt.bit.platformer.movement.GdxInputController;
 import ru.mipt.bit.platformer.movement.PlayerMovement;
 import ru.mipt.bit.platformer.util.TileMovement;
+import ru.mipt.bit.platformer.core.CollisionHandler;
 
 import java.io.IOException;
 import java.util.List;
+
+import ru.mipt.bit.platformer.movement.CollisionDetector;
 
 public class GameInitializer {
 
@@ -25,6 +29,7 @@ public class GameInitializer {
     private LevelManager levelManager;
     private GameObjectFactory gameObjectFactory;
     private InputHandlerSetup inputHandlerSetup;
+    private CollisionHandler collisionHandler;
 
     public GameInitializer() {
         graphicsInitializer = new GraphicsInitializer();
@@ -48,15 +53,24 @@ public class GameInitializer {
                 levelManager.getTileMovement(),
                 textureLoader.getBlueTankTexture(),
                 textureLoader.getGreenTreeTexture(),
-                graphicsInitializer.getRenderer()
+                graphicsInitializer.getRenderer(),
+                textureLoader,
+                levelManager
         );
         gameObjectFactory.createGameObjects(loaded);
 
         inputHandlerSetup = new InputHandlerSetup(
                 gameObjectFactory.getPlayer(),
                 gameObjectFactory.getObstacles(),
-                gameObjectFactory.getHealthBars()
+                gameObjectFactory.getHealthBars(),
+                gameObjectFactory
         );
+        collisionHandler = new CollisionHandler(
+                gameObjectFactory.getTanks(),
+                gameObjectFactory.getBullets(),
+                gameObjectFactory
+        );
+        
     }
 
     public Batch getBatch() {
@@ -103,12 +117,28 @@ public class GameInitializer {
         return gameObjectFactory.getHealthBars();
     }
 
+    public List<ru.mipt.bit.platformer.models.Bullet> getBullets() {
+        return gameObjectFactory.getBullets();
+    }
+
+    public List<ru.mipt.bit.platformer.models.Tank> getTanks() {
+        return gameObjectFactory.getTanks();
+    }
+
+    public List<ru.mipt.bit.platformer.movement.AITankController> getAITankControllers() {
+        return gameObjectFactory.getAITankControllers();
+    }
+
     public PlayerMovement getPlayerInputHandler() {
         return inputHandlerSetup.getPlayerInputHandler();
     }
 
     public GdxInputController getInputController() {
         return inputHandlerSetup.getInputController();
+    }
+
+    public CollisionHandler getCollisionHandler() {
+        return collisionHandler;
     }
 
     public void dispose() {

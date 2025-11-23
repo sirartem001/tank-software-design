@@ -23,4 +23,8 @@ public enum Direction {
     public float getRotation() {
         return rotation;
     }
+
+    public GridPoint2 getFront(GridPoint2 current) {
+        return new GridPoint2(current).add(vector);
+    }
 }

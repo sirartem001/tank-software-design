@@ -5,5 +5,6 @@ public interface InputController {
     boolean isDownPressed();
     boolean isLeftPressed();
     boolean isRightPressed();
+    boolean isSpacePressed();
     void handleCommands();
 }
