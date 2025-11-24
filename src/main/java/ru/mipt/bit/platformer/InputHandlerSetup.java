@@ -11,31 +11,22 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class InputHandlerSetup {
-    private PlayerMovement playerInputHandler;
     private GdxInputController inputController;
+    private ToggleHealthBarCommand toggleHealthBarCommand;
+    private ShootCommand shootCommand;
 
-    public InputHandlerSetup(Player player, List<Tree> obstacles, List<HealthBar> healthBars, GameObjectFactory gameObjectFactory) {
-        inputController = new GdxInputController();
-        Command toggleHealthBarCommand = new ToggleHealthBarCommand(healthBars);
+    public InputHandlerSetup(Player player, List<Tree> obstacles, List<HealthBar> healthBars, GameObjectFactory gameObjectFactory, GdxInputController inputController) {
+        this.inputController = inputController;
+    }
+
+    public void setToggleHealthBarCommand(ToggleHealthBarCommand toggleHealthBarCommand) {
+        this.toggleHealthBarCommand = toggleHealthBarCommand;
         inputController.registerCommand(Input.Keys.L, toggleHealthBarCommand);
+    }
 
-        // New: Register ShootCommand
-        Command shootCommand = new ShootCommand(player.getTank(), gameObjectFactory);
+    public void setShootCommand(ShootCommand shootCommand) {
+        this.shootCommand = shootCommand;
         inputController.registerCommand(Input.Keys.SPACE, shootCommand);
-
-        playerInputHandler = new PlayerMovement(player, getObstacleCoords(obstacles), inputController, new KeyboardPlayerInputProcessor(), new ObstacleCollisionDetector());
-    }
-
-    private List<GridPoint2> getObstacleCoords(List<Tree> obstacles) {
-        List<GridPoint2> coords = new ArrayList<>();
-        for (Tree tree : obstacles) {
-            coords.add(tree.getCoordinates());
-        }
-        return coords;
-    }
-
-    public PlayerMovement getPlayerInputHandler() {
-        return playerInputHandler;
     }
 
     public GdxInputController getInputController() {

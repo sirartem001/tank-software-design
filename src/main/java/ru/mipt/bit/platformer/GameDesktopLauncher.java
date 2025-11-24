@@ -6,6 +6,7 @@ import com.badlogic.gdx.backends.lwjgl3.Lwjgl3Application;
 import com.badlogic.gdx.backends.lwjgl3.Lwjgl3ApplicationConfiguration;
 import com.badlogic.gdx.graphics.g2d.Batch;
 import com.badlogic.gdx.maps.MapRenderer;
+import org.springframework.context.annotation.AnnotationConfigApplicationContext;
 
 import ru.mipt.bit.platformer.graphics.*;
 import ru.mipt.bit.platformer.movement.*;
@@ -19,6 +20,7 @@ import static com.badlogic.gdx.graphics.GL20.GL_COLOR_BUFFER_BIT;
 public class GameDesktopLauncher implements ApplicationListener {
 
     private GameInitializer gameInitializer;
+    private AnnotationConfigApplicationContext context;
 
     private Batch batch;
     private Renderer renderer;
@@ -34,7 +36,8 @@ public class GameDesktopLauncher implements ApplicationListener {
 
     @Override
     public void create() {
-        gameInitializer = new GameInitializer();
+        context = new AnnotationConfigApplicationContext(GdxConfiguration.class, GameConfiguration.class);
+        gameInitializer = context.getBean(GameInitializer.class);
         try {
             gameInitializer.initializeGame(false);
         } catch (IOException e) {
@@ -114,6 +117,7 @@ public class GameDesktopLauncher implements ApplicationListener {
     @Override
     public void dispose() {
         gameInitializer.dispose();
+        context.close();
     }
 
     public static void main(String[] args) {

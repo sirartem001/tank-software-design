@@ -7,18 +7,21 @@ import java.util.List;
 
 public class PlayerMovement implements InputHandler {
 
-    private final Player player;
+    private Player player;
     private final List<GridPoint2> obstacles;
     private final InputController inputController;
     private final PlayerInputProcessor playerInputProcessor;
     private final CollisionDetector collisionDetector;
 
-    public PlayerMovement(Player player, List<GridPoint2> obstacles, InputController inputController, PlayerInputProcessor playerInputProcessor, CollisionDetector collisionDetector) {
-        this.player = player;
+    public PlayerMovement(List<GridPoint2> obstacles, InputController inputController, PlayerInputProcessor playerInputProcessor, CollisionDetector collisionDetector) {
         this.obstacles = obstacles;
         this.inputController = inputController;
         this.playerInputProcessor = playerInputProcessor;
         this.collisionDetector = collisionDetector;
+    }
+
+    public void setPlayer(Player player) {
+        this.player = player;
     }
 
     @Override

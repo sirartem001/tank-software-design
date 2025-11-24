@@ -20,7 +20,8 @@ class BulletTest {
     @BeforeEach
     void setUp() {
         TiledMapTileLayer layer = new TiledMapTileLayer(10, 10, (int)TILE_SIZE, (int)TILE_SIZE);
-        tileMovement = new TileMovement(layer, Interpolation.linear);
+        tileMovement = new TileMovement();
+        tileMovement.setTileLayer(layer);
         tank = new Tank(tileMovement, new GridPoint2(1, 1), TILE_SIZE, TILE_SIZE);
     }
 

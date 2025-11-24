@@ -15,7 +15,8 @@ class TreeTest {
     @Test
     void treeIsPositionedAtTileCenter() {
         TiledMapTileLayer layer = new TiledMapTileLayer(10, 10, 128, 128);
-        TileMovement movement = new TileMovement(layer, Interpolation.linear);
+        TileMovement movement = new TileMovement();
+        movement.setTileLayer(layer);
         Tree tree = new Tree(movement, new GridPoint2(3, 2), 128, 128);
 
         Rectangle rect = tree.getRectangle();

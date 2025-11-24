@@ -22,7 +22,8 @@ class TileMovementTest {
     @Test
     void testMoveBetweenTileCenters() {
         TiledMapTileLayer layer = new DummyLayer(10, 10);
-        TileMovement movement = new TileMovement(layer, Interpolation.linear);
+        TileMovement movement = new TileMovement();
+        movement.setTileLayer(layer);
 
         Rectangle rect = new Rectangle(0, 0, TILE_SIZE, TILE_SIZE);
         GridPoint2 from = new GridPoint2(0, 0);

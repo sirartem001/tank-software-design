@@ -2,10 +2,12 @@ package ru.mipt.bit.platformer.movement;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input;
+import org.springframework.stereotype.Component;
 
 import java.util.HashMap;
 import java.util.Map;
 
+@Component
 public class GdxInputController implements InputController {
 
     private final Map<Integer, Command> commands = new HashMap<>();

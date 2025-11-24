@@ -1,9 +1,11 @@
 package ru.mipt.bit.platformer.movement;
 
 import com.badlogic.gdx.math.GridPoint2;
+import org.springframework.stereotype.Component;
 import ru.mipt.bit.platformer.models.Direction;
 import ru.mipt.bit.platformer.models.Player;
 
+@Component
 public class KeyboardPlayerInputProcessor implements PlayerInputProcessor {
     @Override
     public PlayerMove processInput(Player player, InputController inputController) {

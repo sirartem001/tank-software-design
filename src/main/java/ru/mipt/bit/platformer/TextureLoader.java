@@ -1,7 +1,9 @@
 package ru.mipt.bit.platformer;
 
 import com.badlogic.gdx.graphics.Texture;
+import org.springframework.stereotype.Component;
 
+@Component
 public class TextureLoader {
     private Texture blueTankTexture;
     private Texture greenTreeTexture;

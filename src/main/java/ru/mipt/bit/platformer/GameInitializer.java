@@ -16,60 +16,64 @@ import ru.mipt.bit.platformer.movement.GdxInputController;
 import ru.mipt.bit.platformer.movement.PlayerMovement;
 import ru.mipt.bit.platformer.util.TileMovement;
 import ru.mipt.bit.platformer.core.CollisionHandler;
+import ru.mipt.bit.platformer.movement.ToggleHealthBarCommand;
+import ru.mipt.bit.platformer.movement.ShootCommand;
 
 import java.io.IOException;
 import java.util.List;
 
 import ru.mipt.bit.platformer.movement.CollisionDetector;
+import org.springframework.stereotype.Component;
+import org.springframework.beans.factory.annotation.Autowired;
 
+@Component
 public class GameInitializer {
 
+    @Autowired
     private GraphicsInitializer graphicsInitializer;
+    @Autowired
     private TextureLoader textureLoader;
+    @Autowired
     private LevelManager levelManager;
+    @Autowired
     private GameObjectFactory gameObjectFactory;
+    @Autowired
     private InputHandlerSetup inputHandlerSetup;
+    @Autowired
     private CollisionHandler collisionHandler;
+    @Autowired
+    private FileLevelLoader fileLevelLoader;
+    @Autowired
+    private RandomLevelLoader randomLevelLoader;
+    @Autowired
+    private PlayerMovement playerMovement;
+    @Autowired
+    private TileMovement tileMovement;
 
     public GameInitializer() {
-        graphicsInitializer = new GraphicsInitializer();
     }
 
     public void initializeGame(boolean loadFromFile) throws IOException {
-        textureLoader = new TextureLoader();
-
         LoadedLevel loaded;
         LevelLoader levelLoader;
         if (loadFromFile) {
-            levelLoader = new FileLevelLoader("levels/level1.txt");
+            levelLoader = fileLevelLoader;
         } else {
-            levelLoader = new RandomLevelLoader(10, 6, 0.2f);
+            levelLoader = randomLevelLoader;
         }
         loaded = levelLoader.load();
 
-        levelManager = new LevelManager(graphicsInitializer.getBatch());
-
-        gameObjectFactory = new GameObjectFactory(
-                levelManager.getTileMovement(),
-                textureLoader.getBlueTankTexture(),
-                textureLoader.getGreenTreeTexture(),
-                graphicsInitializer.getRenderer(),
-                textureLoader,
-                levelManager
-        );
         gameObjectFactory.createGameObjects(loaded);
 
-        inputHandlerSetup = new InputHandlerSetup(
-                gameObjectFactory.getPlayer(),
-                gameObjectFactory.getObstacles(),
-                gameObjectFactory.getHealthBars(),
-                gameObjectFactory
-        );
-        collisionHandler = new CollisionHandler(
-                gameObjectFactory.getTanks(),
-                gameObjectFactory.getBullets(),
-                gameObjectFactory
-        );
+        ToggleHealthBarCommand toggleHealthBarCommand = new ToggleHealthBarCommand(gameObjectFactory.getHealthBars());
+        ShootCommand shootCommand = new ShootCommand(gameObjectFactory.getPlayer().getTank(), gameObjectFactory);
+
+        inputHandlerSetup.setToggleHealthBarCommand(toggleHealthBarCommand);
+        inputHandlerSetup.setShootCommand(shootCommand);
+
+        playerMovement.setPlayer(gameObjectFactory.getPlayer());
+
+
         
     }
 
@@ -87,10 +91,6 @@ public class GameInitializer {
 
     public MapRenderer getLevelRenderer() {
         return levelManager.getLevelRenderer();
-    }
-
-    public TileMovement getTileMovement() {
-        return levelManager.getTileMovement();
     }
 
     public Texture getBlueTankTexture() {
@@ -130,7 +130,7 @@ public class GameInitializer {
     }
 
     public PlayerMovement getPlayerInputHandler() {
-        return inputHandlerSetup.getPlayerInputHandler();
+        return playerMovement;
     }
 
     public GdxInputController getInputController() {

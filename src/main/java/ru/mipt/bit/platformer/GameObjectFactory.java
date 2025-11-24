@@ -15,6 +15,7 @@ import ru.mipt.bit.platformer.util.TileMovement;
 
 import java.util.ArrayList;
 import java.util.List;
+import org.springframework.beans.factory.annotation.Autowired;
 
 public class GameObjectFactory {
     private TileMovement tileMovement;
@@ -32,13 +33,14 @@ public class GameObjectFactory {
     private final List<Tank> tanks = new ArrayList<>();
     private final List<AITankController> aiTankControllers = new ArrayList<>();
 
-    public GameObjectFactory(TileMovement tileMovement, Texture blueTankTexture, Texture greenTreeTexture, Renderer renderer, TextureLoader textureLoader, LevelManager levelManager) {
+    @Autowired
+    public GameObjectFactory(TileMovement tileMovement, GraphicsInitializer graphicsInitializer, TextureLoader textureLoader, LevelManager levelManager) {
         this.tileMovement = tileMovement;
-        this.blueTankTexture = blueTankTexture;
-        this.greenTreeTexture = greenTreeTexture;
-        this.renderer = renderer;
         this.textureLoader = textureLoader;
         this.levelManager = levelManager;
+        this.blueTankTexture = textureLoader.getBlueTankTexture();
+        this.greenTreeTexture = textureLoader.getGreenTreeTexture();
+        this.renderer = graphicsInitializer.getRenderer();
     }
 
     public List<AITankController> getAITankControllers() {
@@ -119,5 +121,13 @@ public class GameObjectFactory {
 
     public List<Tank> getTanks() {
         return tanks;
+    }
+
+    public List<GridPoint2> getObstacleCoords() {
+        List<GridPoint2> coords = new ArrayList<>();
+        for (Tree tree : obstacles) {
+            coords.add(tree.getCoordinates());
+        }
+        return coords;
     }
 }

@@ -21,7 +21,8 @@ class PlayerTest {
     @BeforeEach
     void setUp() {
         TiledMapTileLayer layer = new TiledMapTileLayer(10, 10, TILE_SIZE, TILE_SIZE);
-        movement = new TileMovement(layer, Interpolation.linear);
+        movement = new TileMovement();
+        movement.setTileLayer(layer);
 
         Tank tank = new Tank(movement, new GridPoint2(1, 1), TILE_SIZE, TILE_SIZE);
         player = new Player(tank);
