@@ -4,17 +4,34 @@ import com.badlogic.gdx.maps.tiled.TiledMapTileLayer;
 import com.badlogic.gdx.math.GridPoint2;
 import com.badlogic.gdx.math.Interpolation;
 import com.badlogic.gdx.math.Rectangle;
+import jakarta.annotation.PostConstruct;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Lazy;
+import org.springframework.stereotype.Component;
+import ru.mipt.bit.platformer.LevelManager;
 
 import static ru.mipt.bit.platformer.util.GdxGameUtils.moveRectangleAtTileCenter;
+import static ru.mipt.bit.platformer.util.GdxGameUtils.getSingleLayer;
 
+@Component
 public class TileMovement {
 
-    private final TiledMapTileLayer tileLayer;
-    private final Interpolation interpolation;
+    private TiledMapTileLayer tileLayer;
+    private final Interpolation interpolation = Interpolation.smooth; // Keep this as a constant or inject if needed
 
-    public TileMovement(TiledMapTileLayer tileLayer, Interpolation interpolation) {
+    @Autowired @Lazy
+    private LevelManager levelManager;
+
+    public TileMovement() {
+    }
+
+    @PostConstruct
+    public void init() {
+        this.tileLayer = getSingleLayer(levelManager.getLevel());
+    }
+
+    public void setTileLayer(TiledMapTileLayer tileLayer) {
         this.tileLayer = tileLayer;
-        this.interpolation = interpolation;
     }
 
     public Rectangle moveRectangleBetweenTileCenters(Rectangle rectangle, GridPoint2 fromTileCoordinates, GridPoint2 toTileCoordinates, float progress) {
@@ -33,4 +50,8 @@ public class TileMovement {
                 .setX(intermediateBottomLeftX)
                 .setY(intermediateBottomLeftY);
     }
+
+    public Rectangle moveRectangleToTileCenter(Rectangle rectangle, GridPoint2 coordinates) {
+        return moveRectangleAtTileCenter(tileLayer, rectangle, coordinates);
+    };
 }

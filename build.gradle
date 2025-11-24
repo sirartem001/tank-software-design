@@ -6,14 +6,22 @@ plugins {
 
 apply from: 'versions.gradle'
 
-group 'ru.mipt.bit'
-version '1.0-SNAPSHOT'
+group   = 'ru.mipt.bit'
+version = '1.0-SNAPSHOT'
+def gdxVersion = '1.12.0'
 
 application {
-    mainClassName = 'ru.mipt.bit.platformer.GameDesktopLauncher'
+
+    mainClass = 'ru.mipt.bit.platformer.GameDesktopLauncher'
+
     if (Os.isFamily(Os.FAMILY_MAC)) {
         applicationDefaultJvmArgs = ['-XstartOnFirstThread']
     }
+}
+
+java {
+    sourceCompatibility = JavaVersion.VERSION_17
+    targetCompatibility = JavaVersion.VERSION_17
 }
 
 repositories {
@@ -21,7 +29,16 @@ repositories {
 }
 
 dependencies {
-    implementation deps.gdx.gdx
-    implementation deps.gdx.backend_lwjgl3
-    implementation deps.gdx.platform_desktop
+    implementation "com.badlogicgames.gdx:gdx:$gdxVersion"
+    implementation "com.badlogicgames.gdx:gdx-backend-lwjgl3:$gdxVersion"
+    runtimeOnly "com.badlogicgames.gdx:gdx-platform:$gdxVersion:natives-desktop"
+    implementation 'org.springframework.boot:spring-boot-starter:3.2.0'
+    implementation 'org.springframework:spring-context:6.1.1'
+    implementation 'jakarta.annotation:jakarta.annotation-api:2.1.1'
+    testImplementation 'org.junit.jupiter:junit-jupiter:5.10.0'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+test {
+    useJUnitPlatform()
 }
